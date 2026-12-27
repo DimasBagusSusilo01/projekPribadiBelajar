@@ -1,25 +1,43 @@
-{
-  "title": "Die With a Smile",
-  "artist": "Lady Gaga & Bruno Mars",
-  "bpm": 120,
-  "notes": [
-    {
-      "time": 1000,
-      "lane": 0,
-      "note": "C4",
-      "duration": 300
+      "duration": 123
     },
     {
-      "time": 1500,
+      "time": 4542,
       "lane": 1,
-      "note": "D4",
-      "duration": 300
+      "note": "E6",
+      "duration": 123
     },
     {
-      "time": 2000,
-      "lane": 2,
-      "note": "E4",
-      "duration": 500
-    }
-  ]
-}
+      "time": 4794,
+      "lane": 1,
+      "note": "E6",
+      "duration": 400
+    },
+    {
+      "time": 5299,
+      "lane": 1,
+      "note": "E6",
+      "duration": 123
+    },
+    {
+      "time": 5551,
+      "lane": 1,
+      "note": "E6",
+      "duration": 123
+    },
+    {
+      "time": 5804,
+      "lane": 1,
+      "note": "E6",
+      "duration": 123
+    },
+    {
+      "time": 6056,
+      "lane": 1,
+      "note": "E6",
+      "duration": 123
+    },
+    {
+      "time": 6308,
+      "lane": 1,
+      "note": "E6",
+      "duration": 123
