@@ -1,0 +1,25 @@
+{
+  "title": "Die With a Smile",
+  "artist": "Lady Gaga & Bruno Mars",
+  "bpm": 120,
+  "notes": [
+    {
+      "time": 1000,
+      "lane": 0,
+      "note": "C4",
+      "duration": 300
+    },
+    {
+      "time": 1500,
+      "lane": 1,
+      "note": "D4",
+      "duration": 300
+    },
+    {
+      "time": 2000,
+      "lane": 2,
+      "note": "E4",
+      "duration": 500
+    }
+  ]
+}
