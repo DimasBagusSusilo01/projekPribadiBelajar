@@ -1,308 +1,943 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Piano Tiles - Twinkle Little Star</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #111827;
-      color: #f9fafb;
-      font-family: system-ui, -apple-system, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      height: 100vh;
-      overflow: hidden;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piano Tiles - Arduino Edition</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #10131e;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    padding: 20px;
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    color: #929bb0;
+    font-size: 14px;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(1.15);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#startBtn {
+    background: #16a34a;
+}
+
+#status {
+    color: #facc15;
+    font-size: 13px;
+    margin: 12px 0;
+    min-height: 18px;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-around;
+    margin: 20px 0;
+    background: #1c2333;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.stat strong {
+    font-size: 24px;
+}
+
+.stat small {
+    color: #9ca3af;
+}
+
+.game {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    height: 530px;
+    background: #080b12;
+    overflow: hidden;
+    border: 2px solid #354052;
+    border-radius: 12px;
+}
+
+.lane {
+    position: relative;
+    border-right: 2px solid #354052;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.lane:last-child {
+    border-right: none;
+}
+
+.lane-number {
+    position: absolute;
+    top: 10px;
+    width: 100%;
+    color: #59677e;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+.note {
+    position: absolute;
+    left: 8%;
+    width: 84%;
+    height: 24px;
+    border-radius: 6px;
+    background: #2563eb;
+    box-shadow: 0 0 15px #2563eb80;
+    pointer-events: none;
+}
+
+.lane:nth-child(2) .note {
+    background: #9333ea;
+    box-shadow: 0 0 15px #9333ea80;
+}
+
+.lane:nth-child(3) .note {
+    background: #0891b2;
+    box-shadow: 0 0 15px #0891b280;
+}
+
+.hit-line {
+    position: absolute;
+    bottom: 65px;
+    width: 100%;
+    height: 4px;
+    background: #facc15;
+    box-shadow: 0 0 12px #facc15;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.hit-label {
+    position: absolute;
+    bottom: 18px;
+    width: 100%;
+    color: #facc15;
+    font-size: 12px;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.lane.pressed {
+    background: #ffffff18;
+}
+
+.feedback {
+    height: 35px;
+    margin-top: 15px;
+    font-weight: bold;
+    font-size: 20px;
+}
+
+.instructions {
+    margin-top: 20px;
+    color: #8994a9;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+@media(max-width: 450px) {
+    .container {
+        padding: 10px;
     }
-    header {
-      width: 100%;
-      max-width: 420px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #1f2937;
-      border-bottom: 1px solid #374151;
+
+    .game {
+        height: 460px;
     }
-    .title { font-weight: 700; font-size: 1rem; }
-    .subtitle { font-size: 0.75rem; color: #9ca3af; }
-    .score { font-size: 1.5rem; font-weight: 800; color: #38bdf8; }
-    .controls {
-      width: 100%;
-      max-width: 420px;
-      padding: 8px 16px;
-      display: flex;
-      gap: 8px;
-      background: #1f2937;
+
+    .stats {
+        padding: 10px;
     }
-    button {
-      flex: 1;
-      padding: 10px;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-    #connectBtn { background: #10b981; color: #fff; }
-    #startBtn { background: #3b82f6; color: #fff; }
-    .board {
-      position: relative;
-      width: 100%;
-      max-width: 420px;
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: #0f172a;
-      border-left: 1px solid #334155;
-      border-right: 1px solid #334155;
-    }
-    .lane {
-      position: relative;
-      border-right: 1px solid #1e293b;
-      overflow: hidden;
-    }
-    .lane:last-child { border-right: none; }
-    .tile {
-      position: absolute;
-      width: 100%;
-      height: 110px;
-      background: linear-gradient(180deg, #0ea5e9, #0284c7);
-      border: 2px solid #7dd3fc;
-      border-radius: 6px;
-      transition: opacity 0.1s;
-    }
-    .hit-zone {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 110px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      pointer-events: none;
-      border-top: 2px dashed rgba(255,255,255,0.25);
-      background: rgba(56, 189, 248, 0.08);
-    }
-    .hit-key {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 0.9rem;
-      color: rgba(255,255,255,0.5);
-      border-right: 1px solid rgba(255,255,255,0.1);
-    }
-    .hit-key.active {
-      background: rgba(56, 189, 248, 0.35);
-      color: #fff;
-    }
-    .status {
-      padding: 6px;
-      font-size: 0.75rem;
-      color: #9ca3af;
-      text-align: center;
-    }
-  </style>
+}
+</style>
 </head>
+
 <body>
-  <header>
-    <div>
-      <div class="title">Twinkle Little Star</div>
-      <div class="subtitle">3 Jalur • Mode Arduino Nano</div>
+
+<div class="container">
+
+    <h1>🎹 Piano Tiles</h1>
+    <div class="subtitle">
+        Arduino Nano Rhythm Game
     </div>
-    <div class="score" id="scoreEl">0</div>
-  </header>
 
-  <div class="controls">
-    <button id="connectBtn">🔌 Connect Arduino</button>
-    <button id="startBtn">▶ Mulai</button>
-  </div>
-
-  <div class="board" id="board">
-    <div class="lane" data-lane="0"></div>
-    <div class="lane" data-lane="1"></div>
-    <div class="lane" data-lane="2"></div>
-    <div class="hit-zone">
-      <div class="hit-key" id="key0">D2</div>
-      <div class="hit-key" id="key1">D3</div>
-      <div class="hit-key" id="key2">D4</div>
+    <div class="controls">
+        <button id="connectBtn">Connect Arduino</button>
+        <button id="startBtn">Start Game</button>
     </div>
-  </div>
-  <div class="status" id="statusEl">Status: Belum terhubung ke Arduino</div>
 
-  <script>
-    const lanes = [
-      document.querySelector('[data-lane="0"]'),
-      document.querySelector('[data-lane="1"]'),
-      document.querySelector('[data-lane="2"]')
-    ];
-    const scoreEl = document.getElementById('scoreEl');
-    const statusEl = document.getElementById('statusEl');
-    const connectBtn = document.getElementById('connectBtn');
-    const startBtn = document.getElementById('startBtn');
+    <div id="status">
+        Memuat dataset...
+    </div>
 
-    // Pola jalur untuk 42 not Twinkle Twinkle Little Star (0=Kiri, 1=Tengah, 2=Kanan)
-    const pattern = [
-      0, 0, 2, 2, 1, 1, 2,
-      1, 1, 0, 0, 1, 1, 0,
-      2, 2, 1, 1, 0, 0, 1,
-      2, 2, 1, 1, 0, 0, 1,
-      0, 0, 2, 2, 1, 1, 2,
-      1, 1, 0, 0, 1, 1, 0
-    ];
+    <div class="stats">
+        <div class="stat">
+            <small>SCORE</small>
+            <strong id="score">0</strong>
+        </div>
 
-    let port = null;
-    let writer = null;
-    let isPlaying = false;
-    let score = 0;
-    let noteCursor = 0;
-    let activeTiles = [];
-    let animId = null;
-    let lastSpawn = 0;
-    const speed = 3.2; // kecepatan jatuh tile
-    const spawnInterval = 650; // jeda antar tile (ms)
+        <div class="stat">
+            <small>COMBO</small>
+            <strong id="combo">0</strong>
+        </div>
 
-    // 1. Koneksi Web Serial ke Arduino Nano
-    connectBtn.addEventListener('click', async () => {
-      if (!('serial' in navigator)) {
-        statusEl.textContent = 'Browser tidak mendukung Web Serial. Gunakan Chrome.';
+        <div class="stat">
+            <small>ACCURACY</small>
+            <strong id="accuracy">100%</strong>
+        </div>
+    </div>
+
+    <div class="game" id="game">
+
+        <div class="lane" data-lane="0">
+            <div class="lane-number">LANE 1</div>
+        </div>
+
+        <div class="lane" data-lane="1">
+            <div class="lane-number">LANE 2</div>
+        </div>
+
+        <div class="lane" data-lane="2">
+            <div class="lane-number">LANE 3</div>
+        </div>
+
+        <div class="hit-line"></div>
+        <div class="hit-label">HIT HERE</div>
+
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="instructions">
+        Arduino A0 = Lane 1 | A1 = Lane 2 | A2 = Lane 3<br>
+        Keyboard 1, 2, 3 juga bisa digunakan.<br>
+        Tekan tile ketika mencapai garis kuning.
+    </div>
+
+</div>
+
+<script>
+
+// =====================================
+// CONFIGURATION
+// =====================================
+
+const CONFIG = {
+    chartURL: "lagu.json",
+
+    baudRate: 9600,
+
+    travelTime: 2000,
+
+    hitWindow: 180,
+
+    hitLineBottom: 65,
+
+    noteHeight: 24
+};
+
+
+// =====================================
+// GAME STATE
+// =====================================
+
+let chart = null;
+
+let notes = [];
+
+let audioContext = null;
+
+let gameRunning = false;
+
+let gameStartTime = 0;
+
+let animationFrame = null;
+
+let score = 0;
+let combo = 0;
+let hits = 0;
+let misses = 0;
+let totalJudged = 0;
+
+let port = null;
+let reader = null;
+
+let serialRunning = false;
+
+const lanes = document.querySelectorAll(".lane");
+
+
+// =====================================
+// AUDIO ENGINE
+// =====================================
+
+function initAudio() {
+
+    if (!audioContext) {
+        audioContext = new (
+            window.AudioContext ||
+            window.webkitAudioContext
+        )();
+    }
+
+    if (audioContext.state === "suspended") {
+        audioContext.resume();
+    }
+}
+
+
+// Convert MIDI note name to frequency
+
+function noteToFrequency(note) {
+
+    const match = note.match(
+        /^([A-G])([#b]?)(-?\d+)$/
+    );
+
+    if (!match) {
+        return 440;
+    }
+
+    const names = {
+        C: 0,
+        D: 2,
+        E: 4,
+        F: 5,
+        G: 7,
+        A: 9,
+        B: 11
+    };
+
+    let semitone = names[match[1]];
+
+    if (match[2] === "#") semitone++;
+    if (match[2] === "b") semitone--;
+
+    const octave = Number(match[3]);
+
+    const midi =
+        (octave + 1) * 12 + semitone;
+
+    return 440 * Math.pow(
+        2,
+        (midi - 69) / 12
+    );
+}
+
+
+// Synthetic piano sound
+
+function playPiano(note, duration = 350) {
+
+    initAudio();
+
+    const frequency = noteToFrequency(note);
+
+    const now = audioContext.currentTime;
+
+    const master = audioContext.createGain();
+
+    master.gain.setValueAtTime(
+        0.0001,
+        now
+    );
+
+    master.gain.exponentialRampToValueAtTime(
+        0.25,
+        now + 0.008
+    );
+
+    master.gain.exponentialRampToValueAtTime(
+        0.001,
+        now + Math.max(0.12, duration / 1000)
+    );
+
+    master.connect(audioContext.destination);
+
+    // Fundamental
+
+    const fundamental = audioContext.createOscillator();
+
+    fundamental.type = "triangle";
+    fundamental.frequency.value = frequency;
+
+    fundamental.connect(master);
+
+    fundamental.start(now);
+    fundamental.stop(
+        now + Math.max(0.15, duration / 1000)
+    );
+
+    // Harmonic
+
+    const harmonic = audioContext.createOscillator();
+
+    const harmonicGain = audioContext.createGain();
+
+    harmonic.type = "sine";
+    harmonic.frequency.value = frequency * 2;
+
+    harmonicGain.gain.value = 0.22;
+
+    harmonic.connect(harmonicGain);
+    harmonicGain.connect(master);
+
+    harmonic.start(now);
+    harmonic.stop(
+        now + Math.max(0.15, duration / 1000)
+    );
+}
+
+
+// =====================================
+// LOAD JSON DATASET
+// =====================================
+
+async function loadChart() {
+
+    try {
+
+        const response = await fetch(
+            CONFIG.chartURL
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                "JSON tidak ditemukan: " + response.status
+            );
+        }
+
+        chart = await response.json();
+
+        if (!Array.isArray(chart.notes) ||
+            chart.notes.length === 0) {
+            throw new Error("Dataset note kosong");
+        }
+
+        chart.notes.sort(
+            (a, b) => a.time - b.time
+        );
+
+        for (const note of chart.notes) {
+
+            if (
+                !Number.isFinite(note.time) ||
+                !Number.isInteger(note.lane) ||
+                note.lane < 0 ||
+                note.lane > 2 ||
+                typeof note.note !== "string"
+            ) {
+                throw new Error("Format note JSON tidak valid");
+            }
+        }
+
+        document.getElementById("status").textContent =
+            "Dataset siap: " + chart.title;
+
+        document.getElementById("startBtn").disabled =
+            false;
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.getElementById("status").textContent =
+            "Gagal memuat JSON: " + error.message;
+
+        document.getElementById("startBtn").disabled =
+            true;
+    }
+}
+
+
+// =====================================
+// START GAME
+// =====================================
+
+function startGame() {
+
+    if (!chart || gameRunning) return;
+
+    initAudio();
+
+    score = 0;
+    combo = 0;
+    hits = 0;
+    misses = 0;
+    totalJudged = 0;
+
+    updateStats();
+
+    // Clear old notes
+
+    document.querySelectorAll(".note").forEach(
+        element => element.remove()
+    );
+
+    notes = chart.notes.map(note => ({
+        ...note,
+        hit: false,
+        missed: false,
+        spawned: false,
+        element: null
+    }));
+
+    gameRunning = true;
+
+    gameStartTime = performance.now();
+
+    document.getElementById("feedback").textContent = "";
+
+    document.getElementById("status").textContent =
+        "Game berjalan!";
+
+    document.getElementById("startBtn").disabled = true;
+
+    gameLoop();
+}
+
+
+// =====================================
+// GAME LOOP
+// =====================================
+
+function gameLoop() {
+
+    if (!gameRunning) return;
+
+    const now = performance.now();
+
+    const elapsed = now - gameStartTime;
+
+    const gameHeight =
+        document.getElementById("game").clientHeight;
+
+    const hitY =
+        gameHeight - CONFIG.hitLineBottom -
+        CONFIG.noteHeight;
+
+    for (const note of notes) {
+
+        if (note.hit || note.missed) continue;
+
+        const spawnTime =
+            note.time - CONFIG.travelTime;
+
+        // Spawn note
+
+        if (!note.spawned && elapsed >= spawnTime) {
+
+            note.spawned = true;
+
+            const element = document.createElement("div");
+
+            element.className = "note";
+
+            lanes[note.lane].appendChild(element);
+
+            note.element = element;
+        }
+
+        if (note.spawned && note.element) {
+
+            const progress =
+                (elapsed - spawnTime) /
+                CONFIG.travelTime;
+
+            const y = progress * hitY;
+
+            note.element.style.top =
+                Math.max(0, y) + "px";
+        }
+
+        // Miss detection
+
+        if (elapsed > note.time + CONFIG.hitWindow) {
+
+            note.missed = true;
+
+            if (note.element) {
+                note.element.remove();
+            }
+
+            misses++;
+            totalJudged++;
+
+            combo = 0;
+
+            showFeedback("MISS");
+            updateStats();
+        }
+    }
+
+    // Check game completion
+
+    if (notes.every(
+        note => note.hit || note.missed
+    )) {
+
+        endGame();
         return;
-      }
-      try {
+    }
+
+    animationFrame =
+        requestAnimationFrame(gameLoop);
+}
+
+
+// =====================================
+// INPUT SYSTEM
+// =====================================
+
+function pressLane(lane) {
+
+    if (!gameRunning) return;
+
+    if (lane < 0 || lane > 2) return;
+
+    const now = performance.now();
+
+    const elapsed = now - gameStartTime;
+
+    // Find nearest note in the lane
+
+    let target = null;
+    let smallestDifference = Infinity;
+
+    for (const note of notes) {
+
+        if (
+            note.lane !== lane ||
+            note.hit ||
+            note.missed ||
+            !note.spawned
+        ) {
+            continue;
+        }
+
+        const difference = Math.abs(
+            elapsed - note.time
+        );
+
+        if (
+            difference <= CONFIG.hitWindow &&
+            difference < smallestDifference
+        ) {
+            smallestDifference = difference;
+            target = note;
+        }
+    }
+
+    // Visual feedback
+
+    lanes[lane].classList.add("pressed");
+
+    setTimeout(() => {
+        lanes[lane].classList.remove("pressed");
+    }, 100);
+
+    if (!target) {
+
+        showFeedback("MISS!");
+        return;
+    }
+
+    // Hit
+
+    target.hit = true;
+
+    if (target.element) {
+        target.element.remove();
+    }
+
+    hits++;
+    totalJudged++;
+    combo++;
+
+    const timing = smallestDifference;
+
+    let points = 100;
+
+    if (timing <= 60) {
+        points = 150;
+        showFeedback("PERFECT!");
+    } else if (timing <= 120) {
+        points = 120;
+        showFeedback("GREAT!");
+    } else {
+        points = 100;
+        showFeedback("GOOD!");
+    }
+
+    score += points + Math.min(combo, 50) * 2;
+
+    playPiano(
+        target.note,
+        target.duration || 350
+    );
+
+    updateStats();
+}
+
+
+// =====================================
+// GAME FEEDBACK
+// =====================================
+
+function showFeedback(message) {
+
+    const feedback =
+        document.getElementById("feedback");
+
+    feedback.textContent = message;
+}
+
+
+// =====================================
+// UPDATE STATS
+// =====================================
+
+function updateStats() {
+
+    document.getElementById("score").textContent =
+        score;
+
+    document.getElementById("combo").textContent =
+        combo;
+
+    const accuracy = totalJudged === 0
+        ? 100
+        : Math.round(
+            (hits / totalJudged) * 100
+        );
+
+    document.getElementById("accuracy").textContent =
+        accuracy + "%";
+}
+
+
+// =====================================
+// END GAME
+// =====================================
+
+function endGame() {
+
+    gameRunning = false;
+
+    cancelAnimationFrame(animationFrame);
+
+    document.getElementById("startBtn").disabled =
+        false;
+
+    document.getElementById("status").textContent =
+        "Game selesai!";
+
+    showFeedback(
+        "FINISH! Score: " + score
+    );
+}
+
+
+// =====================================
+// KEYBOARD INPUT
+// =====================================
+
+document.addEventListener("keydown", event => {
+
+    if (event.repeat) return;
+
+    if (event.key === "1") pressLane(0);
+    if (event.key === "2") pressLane(1);
+    if (event.key === "3") pressLane(2);
+
+});
+
+
+// =====================================
+// MOUSE / TOUCH INPUT
+// =====================================
+
+lanes.forEach((lane, index) => {
+
+    lane.addEventListener("pointerdown", () => {
+        pressLane(index);
+    });
+
+});
+
+
+// =====================================
+// ARDUINO SERIAL CONNECTION
+// =====================================
+
+async function connectArduino() {
+
+    try {
+
+        if (!("serial" in navigator)) {
+            throw new Error(
+                "Gunakan Chrome atau Edge untuk Web Serial"
+            );
+        }
+
         port = await navigator.serial.requestPort();
-        await port.open({ baudRate: 9600 });
-        writer = port.writable.getWriter();
-        statusEl.textContent = 'Status: Arduino Nano Terhubung! Siap main.';
-        connectBtn.textContent = '✅ Terhubung';
-        connectBtn.style.background = '#059669';
-        readFromArduino();
-      } catch (err) {
-        statusEl.textContent = 'Gagal konek: ' + err.message;
-      }
-    });
 
-    async function sendToArduino(char) {
-      if (!writer) return;
-      const data = new TextEncoder().encode(char);
-      await writer.write(data);
+        await port.open({
+            baudRate: CONFIG.baudRate
+        });
+
+        document.getElementById("status").textContent =
+            "Arduino terhubung!";
+
+        document.getElementById("connectBtn").textContent =
+            "Connected";
+
+        serialRunning = true;
+
+        readSerial();
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.getElementById("status").textContent =
+            error.message;
     }
+}
 
-    async function readFromArduino() {
-      const decoder = new TextDecoderStream();
-      port.readable.pipeTo(decoder.writable);
-      const reader = decoder.readable.getReader();
-      let buffer = '';
 
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += value;
-        let lines = buffer.split('\n');
-        buffer = lines.pop();
-        for (let line of lines) {
-          const lane = parseInt(line.trim());
-          if (lane === 0 || lane === 1 || lane === 2) {
-            handleInput(lane);
-          }
+// =====================================
+// SERIAL READER
+// =====================================
+
+async function readSerial() {
+
+    const decoder = new TextDecoder();
+
+    let buffer = "";
+
+    while (
+        serialRunning &&
+        port &&
+        port.readable
+    ) {
+
+        reader = port.readable.getReader();
+
+        try {
+
+            while (true) {
+
+                const { value, done } =
+                    await reader.read();
+
+                if (done) break;
+
+                buffer += decoder.decode(value, {
+                    stream: true
+                });
+
+                const lines = buffer.split(/\r?\n/);
+
+                buffer = lines.pop();
+
+                for (const line of lines) {
+
+                    const data = line.trim();
+
+                    if (data === "0") pressLane(0);
+                    if (data === "1") pressLane(1);
+                    if (data === "2") pressLane(2);
+
+                }
+            }
+
+        } catch (error) {
+
+            console.error("Serial:", error);
+
+        } finally {
+
+            reader.releaseLock();
+            reader = null;
         }
-      }
     }
+}
 
-    // 2. Logika Game Piano Tiles
-    startBtn.addEventListener('click', () => {
-      score = 0;
-      noteCursor = 0;
-      scoreEl.textContent = score;
-      activeTiles.forEach(t => t.el.remove());
-      activeTiles = [];
-      isPlaying = true;
-      lastSpawn = performance.now();
-      sendToArduino('R'); // Reset nada di Arduino
-      startBtn.textContent = '↻ Ulang';
-      if (animId) cancelAnimationFrame(animId);
-      gameLoop(performance.now());
-    });
 
-    function spawnTile() {
-      if (noteCursor >= pattern.length) return;
-      const laneIdx = pattern[noteCursor++];
-      const el = document.createElement('div');
-      el.className = 'tile';
-      el.style.top = '-110px';
-      lanes[laneIdx].appendChild(el);
-      activeTiles.push({ lane: laneIdx, y: -110, el, hit: false });
-    }
+// =====================================
+// BUTTON EVENTS
+// =====================================
 
-    function gameLoop(now) {
-      if (!isPlaying) return;
+document.getElementById("connectBtn")
+    .addEventListener("click", connectArduino);
 
-      if (now - lastSpawn > spawnInterval && noteCursor < pattern.length) {
-        spawnTile();
-        lastSpawn = now;
-      }
+document.getElementById("startBtn")
+    .addEventListener("click", startGame);
 
-      const boardHeight = document.getElementById('board').clientHeight;
 
-      for (let i = activeTiles.length - 1; i >= 0; i--) {
-        const tile = activeTiles[i];
-        tile.y += speed;
-        tile.el.style.top = tile.y + 'px';
+// =====================================
+// INITIALIZATION
+// =====================================
 
-        // Lewat batas bawah
-        if (tile.y > boardHeight) {
-          tile.el.remove();
-          activeTiles.splice(i, 1);
-        }
-      }
+document.getElementById("startBtn").disabled = true;
 
-      if (noteCursor >= pattern.length && activeTiles.length === 0) {
-        isPlaying = false;
-        statusEl.textContent = '🎉 Lagu selesai! Skor akhir: ' + score;
-        return;
-      }
+loadChart();
 
-      animId = requestAnimationFrame(gameLoop);
-    }
+</script>
 
-    function handleInput(lane) {
-      // Efek nyala pada tombol bawah
-      const keyEl = document.getElementById('key' + lane);
-      keyEl.classList.add('active');
-      setTimeout(() => keyEl.classList.remove('active'), 120);
-
-      if (!isPlaying) return;
-
-      const boardHeight = document.getElementById('board').clientHeight;
-      // Cari tile paling bawah di jalur tersebut yang berada dekat zona tekan
-      const targetIndex = activeTiles.findIndex(
-        t => t.lane === lane && !t.hit && t.y > boardHeight - 230 && t.y < boardHeight
-      );
-
-      if (targetIndex !== -1) {
-        const tile = activeTiles[targetIndex];
-        tile.hit = true;
-        tile.el.remove();
-        activeTiles.splice(targetIndex, 1);
-        score += 10;
-        scoreEl.textContent = score;
-      } else {
-        // Salah pencet jalur
-        sendToArduino('X');
-      }
-    }
-
-    // Dukungan tes sentuh layar HP & Keyboard (A, S, D)
-    lanes.forEach((laneEl, idx) => {
-      laneEl.addEventListener('pointerdown', () => handleInput(idx));
-    });
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'a' || e.key === 'A') handleInput(0);
-      if (e.key === 's' || e.key === 'S') handleInput(1);
-      if (e.key === 'd' || e.key === 'D') handleInput(2);
-    });
-  </script>
 </body>
 </html>
